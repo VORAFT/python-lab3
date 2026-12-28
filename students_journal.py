@@ -56,14 +56,72 @@ def find_min_sum(students):
     print(f"Найменша сума оцінок: {worst} ({sum(students[worst])} балів)")
 
 
+def add_grade(students, key, new_grade):
+    """Додає одну нову оцінку (1-12) до списку оцінок наявного учня."""
+    if key not in students:
+        print(f"Помилка: учня '{key}' немає у списку.")
+        return
+    if not isinstance(new_grade, int) or not (1 <= new_grade <= 12):
+        print("Помилка: оцінка має бути цілим числом від 1 до 12.")
+        return
+    students[key].append(new_grade)
+    print(f"Оцінку {new_grade} додано для {key}. Поточні оцінки: {students[key]}")
+
+
+def student_average(students, key):
+    """Обчислює середній бал вибраного учня (або всього класу, якщо key=None)."""
+    if not students:
+        print("Словник порожній.")
+        return
+    if key is None:
+        all_grades = [g for grades in students.values() for g in grades]
+        if not all_grades:
+            print("У журналі ще немає жодної оцінки.")
+            return
+        print(f"Середній бал усього класу: {sum(all_grades) / len(all_grades):.2f}")
+        return
+    if key not in students:
+        print(f"Помилка: учня '{key}' не знайдено.")
+        return
+    grades = students[key]
+    if not grades:
+        print(f"В учня '{key}' ще немає оцінок.")
+        return
+    avg = sum(grades) / len(grades)
+    print(f"Середній бал {key}: {avg:.2f}")
+
+
+def filter_by_average(students, min_avg):
+    """Виводить учнів, чий середній бал не нижчий за заданий поріг."""
+    if not (1 <= min_avg <= 12):
+        print("Помилка: поріг середнього бала має бути в межах від 1 до 12.")
+        return
+    matched = []
+    for name, grades in students.items():
+        if not grades:
+            continue
+        avg = sum(grades) / len(grades)
+        if avg >= min_avg:
+            matched.append((name, avg))
+    if not matched:
+        print(f"Немає учнів із середнім балом >= {min_avg:.2f}.")
+        return
+    print(f"Учні із середнім балом >= {min_avg:.2f}:")
+    for name, avg in sorted(matched, key=lambda item: item[1], reverse=True):
+        print(f"- {name}: {avg:.2f}")
+
+
 def main():
     while True:
         print("\nЯкщо ви бажаєте виведення усіх значень словника, тоді натисніть -> 1 <-")
-        print("Якщо ви бажаєте додати новий запис до словника, тоді натисніть -> 2 <-")
+        print("Якщо ви бажаєте добавити новий запис до словника, тоді натисніть -> 2 <-")
         print("Якщо ви бажаєте видалення запису із словника, тоді натисніть -> 3 <-")
         print("Якщо ви бажаєте перегляд вмісту словника за відсортованими ключами, тоді натисніть -> 4 <-")
         print("Якщо ви бажаєте визначити учня з найбільшою сумою оцінок, тоді натисніть -> 5 <-")
         print("Якщо ви бажаєте визначити учня з найменшою сумою оцінок, тоді натисніть -> 6 <-")
+        print("Якщо ви бажаєте додати оцінку наявному учню, тоді натисніть -> 7 <-")
+        print("Якщо ви бажаєте обчислити середній бал учня або класу, тоді натисніть -> 8 <-")
+        print("Якщо ви бажаєте відфільтрувати учнів за середнім балом, тоді натисніть -> 9 <-")
         print("Якщо ви бажаєте вийти з програми, тоді натисніть -> 0 <-")
 
         choice = input("Введіть пункт меню: ").strip()
@@ -84,11 +142,27 @@ def main():
             find_max_sum(students)
         elif choice == "6":
             find_min_sum(students)
+        elif choice == "7":
+            name = input("Введіть ім'я та прізвище учня: ").strip()
+            try:
+                grade = int(input("Введіть нову оцінку (1-12): "))
+                add_grade(students, name, grade)
+            except ValueError:
+                print("Помилка: оцінка має бути цілим числом.")
+        elif choice == "8":
+            name = input("Введіть ім'я учня (або Enter для середнього по класу): ").strip() or None
+            student_average(students, name)
+        elif choice == "9":
+            try:
+                min_avg = float(input("Введіть мінімальний середній бал (1-12): "))
+                filter_by_average(students, min_avg)
+            except ValueError:
+                print("Помилка: потрібно ввести число.")
         elif choice == "0":
             print("Роботу програми завершено.")
             break
         else:
-            print("Невірний пункт меню! Введіть число від 0 до 6.")
+            print("Невірний пункт меню! Введіть число від 0 до 9.")
 
 
 if __name__ == "__main__":
