@@ -1,11 +1,11 @@
-# Базова програма (Завдання 1) — облік оцінок учнів
-# Автор базової версії (тімлід): Володимир
+# Програма для обліку та аналізу оцінок учнів
+# Учасники команди: Володимир (тімлід), Каріна (учасниця)
 #
-# TODO (завдання для удосконалення командою):
-# 1. Реалізувати add_grade(students, key, new_grade) — додавання нової оцінки наявному учню.
-# 2. Реалізувати student_average(students, key) — середній бал учня або всього класу.
-# 3. Реалізувати filter_by_average(students, min_avg) — відбір учнів із середнім балом >= min_avg.
-# 4. (Для тімліда) Додати обробку помилок у базові функції та валідацію введення оцінок (1-12).
+# Виконані завдання:
+# 1. [Каріна] add_grade(students, key, new_grade) — додавання нової оцінки наявному учню.
+# 2. [Каріна] student_average(students, key) — середній бал учня або всього класу.
+# 3. [Каріна] filter_by_average(students, min_avg) — відбір учнів із середнім балом >= min_avg.
+# 4. [Володимир] Обробка помилок у базових функціях та валідація введення оцінок (1-12).
 
 students = {
     "Vitaly_Prykhodko": [12, 10, 9, 10, 5, 7, 8, 5, 12, 10],
@@ -20,24 +20,45 @@ students = {
 
 def Print(students):
     """Виведення всіх учнів та їхніх оцінок."""
+    if not students:
+        print("Словник порожній.")
+        return
     for i in students:
         print("Оцінки", i, "-", students[i])
 
 
 def add(students, key, grade):
-    """Додавання нового запису до словника."""
+    """Додавання нового запису до словника з валідацією."""
+    if not key:
+        print("Помилка: ім'я учня не може бути порожнім.")
+        return
+    if key in students:
+        print(f"Помилка: учень '{key}' вже існує. Для додавання оцінки скористайтесь пунктом 7.")
+        return
+    if not grade:
+        print("Помилка: потрібно ввести хоча б одну оцінку.")
+        return
+    if any(not isinstance(g, int) or isinstance(g, bool) or not (1 <= g <= 12) for g in grade):
+        print("Помилка: усі оцінки мають бути цілими числами від 1 до 12.")
+        return
     students[key] = grade
     print("Додано", key, ".")
 
 
 def Del(students, key):
-    """Видалення запису зі словника."""
+    """Видалення запису зі словника з перевіркою наявності ключа."""
+    if key not in students:
+        print(f"Помилка: учня '{key}' немає у списку.")
+        return
     del students[key]
     print("Видалено", key, ".")
 
 
 def print_sort(students):
     """Перегляд вмісту словника за відсортованими ключами."""
+    if not students:
+        print("Словник порожній.")
+        return
     sorted_students = {k: students[k] for k in sorted(students)}
     print("Відсортований словник:")
     for i in sorted_students:
@@ -46,12 +67,18 @@ def print_sort(students):
 
 def find_max_sum(students):
     """Визначення учня з найбільшою сумою оцінок."""
+    if not students:
+        print("Словник порожній.")
+        return
     best = max(students, key=lambda name: sum(students[name]))
     print(f"Найбільша сума оцінок: {best} ({sum(students[best])} балів)")
 
 
 def find_min_sum(students):
     """Визначення учня з найменшою сумою оцінок."""
+    if not students:
+        print("Словник порожній.")
+        return
     worst = min(students, key=lambda name: sum(students[name]))
     print(f"Найменша сума оцінок: {worst} ({sum(students[worst])} балів)")
 
@@ -61,7 +88,7 @@ def add_grade(students, key, new_grade):
     if key not in students:
         print(f"Помилка: учня '{key}' немає у списку.")
         return
-    if not isinstance(new_grade, int) or not (1 <= new_grade <= 12):
+    if not isinstance(new_grade, int) or isinstance(new_grade, bool) or not (1 <= new_grade <= 12):
         print("Помилка: оцінка має бути цілим числом від 1 до 12.")
         return
     students[key].append(new_grade)
@@ -131,7 +158,11 @@ def main():
         elif choice == "2":
             name = input("Введіть ім'я та прізвище учня (через '_'): ").strip()
             raw_grades = input("Введіть оцінки через пробіл: ").split()
-            grades = [int(x) for x in raw_grades]
+            try:
+                grades = [int(x) for x in raw_grades]
+            except ValueError:
+                print("Помилка: усі оцінки мають бути цілими числами.")
+                continue
             add(students, name, grades)
         elif choice == "3":
             name = input("Введіть ім'я та прізвище учня для видалення: ").strip()
