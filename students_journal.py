@@ -84,6 +84,9 @@ def student_average(students, key):
         print(f"Помилка: учня '{key}' не знайдено.")
         return
     grades = students[key]
+    if not grades:
+        print(f"В учня '{key}' ще немає оцінок.")
+        return
     avg = sum(grades) / len(grades)
     print(f"Середній бал {key}: {avg:.2f}")
 
